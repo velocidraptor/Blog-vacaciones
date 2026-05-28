@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MI BLOG // BRAKECORE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --border: #2a2a2a;
+      --accent1: #ff2d55;
+      --accent2: #00f5ff;
+      --accent3: #ffe600;
+      --text: #f0f0f0;
+      --muted: #555;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body: 'Space Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* ── SCANLINE overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,.18) 2px,
+        rgba(0,0,0,.18) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── NOISE grain ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: .06;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative;
+      padding: 3rem 2rem 2rem;
+      border-bottom: 3px solid var(--accent1);
+      overflow: hidden;
+    }
+
+    header .glitch-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 12vw, 9rem);
+      letter-spacing: .06em;
+      line-height: .95;
+      color: var(--text);
+      position: relative;
+      display: inline-block;
+      text-transform: uppercase;
+      animation: glitch-main 4s infinite;
+    }
+
+    header .glitch-title::before,
+    header .glitch-title::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+    }
+    header .glitch-title::before {
+      color: var(--accent1);
+      clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+      animation: glitch-before 4s infinite;
+    }
+    header .glitch-title::after {
+      color: var(--accent2);
+      clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+      animation: glitch-after 4s infinite;
+    }
+
+    @keyframes glitch-main {
+      0%,90%,100% { transform: translate(0); }
+      92% { transform: translate(-3px, 1px); }
+      94% { transform: translate(3px, -1px); }
+      96% { transform: translate(-2px, 2px); }
+    }
+    @keyframes glitch-before {
+      0%,90%,100% { transform: translate(0); }
+      92% { transform: translate(4px, -2px); }
+      94% { transform: translate(-4px, 2px); }
+    }
+    @keyframes glitch-after {
+      0%,90%,100% { transform: translate(0); }
+      92% { transform: translate(-4px, 2px); }
+      94% { transform: translate(4px, -2px); }
+    }
+
+    .header-meta {
+      margin-top: 1rem;
+      font-size: .7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .2em;
+    }
+    .header-meta span { color: var(--accent2); }
+
+    /* ── TICKER TAPE ── */
+    .ticker-wrap {
+      width: 100%;
+      background: var(--accent1);
+      overflow: hidden;
+      padding: .35rem 0;
+      border-bottom: 2px solid var(--accent3);
+    }
+    .ticker {
+      display: flex;
+      white-space: nowrap;
+      animation: ticker 22s linear infinite;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      letter-spacing: .1em;
+      color: #000;
+    }
+    .ticker span { padding: 0 3rem; }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── MAIN GRID ── */
+    main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    /* ── CARD ── */
+    .card {
+      position: relative;
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 0 3rem 1.5rem;
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 1.5rem 2rem;
+      align-items: start;
+      transition: background .15s;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--card-color, var(--accent1));
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform .3s ease;
+    }
+    .card:hover::before { transform: scaleY(1); }
+    .card:hover { background: rgba(255,255,255,.02); }
+
+    /* number */
+    .card-num {
+      font-family: var(--font-display);
+      font-size: 5rem;
+      line-height: 1;
+      color: var(--card-color, var(--accent1));
+      opacity: .18;
+      transition: opacity .3s;
+      user-select: none;
+      align-self: center;
+    }
+    .card:hover .card-num { opacity: .55; }
+
+    .card-body { display: flex; flex-direction: column; gap: .6rem; }
+
+    .card-tag {
+      font-size: .6rem;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--card-color, var(--accent1));
+      padding: .2rem .5rem;
+      border: 1px solid var(--card-color, var(--accent1));
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      letter-spacing: .04em;
+      line-height: 1;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    .card-desc {
+      font-size: .75rem;
+      line-height: 1.7;
+      color: #999;
+      max-width: 55ch;
+      border-left: 2px solid var(--border);
+      padding-left: 1rem;
+      margin-top: .25rem;
+    }
+
+    .card-icon {
+      position: absolute;
+      right: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 4rem;
+      opacity: .06;
+      user-select: none;
+      transition: opacity .3s, transform .3s;
+      pointer-events: none;
+    }
+    .card:hover .card-icon {
+      opacity: .15;
+      transform: translateY(-50%) scale(1.1) rotate(-5deg);
+    }
+
+    /* individual accent colors */
+    .card:nth-child(1) { --card-color: #ff2d55; }
+    .card:nth-child(2) { --card-color: #00f5ff; }
+    .card:nth-child(3) { --card-color: #ffe600; }
+    .card:nth-child(4) { --card-color: #a8ff3e; }
+    .card:nth-child(5) { --card-color: #bf5fff; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 3px solid var(--accent1);
+      padding: 1.5rem 2rem;
+      font-size: .65rem;
+      color: var(--muted);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+    footer span { color: var(--accent2); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 500px) {
+      .card { grid-template-columns: 50px 1fr; padding-left: 1rem; }
+      .card-num { font-size: 3.2rem; }
+      .card-icon { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <h1 class="glitch-title" data-text="MI BLOG">MI BLOG</h1>
+    <p class="header-meta">EDICIÓN PERSONAL &nbsp;/&nbsp; <span>VOL. 01</span> &nbsp;/&nbsp; EST. 2025</p>
+  </header>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap" aria-hidden="true">
+    <div class="ticker">
+      <span>★ NINTENDO SWITCH</span>
+      <span>★ MÚSICA</span>
+      <span>★ NARNIA</span>
+      <span>★ AMIGOS</span>
+      <span>★ DORMIR TARDE</span>
+      <span>★ NINTENDO SWITCH</span>
+      <span>★ MÚSICA</span>
+      <span>★ NARNIA</span>
+      <span>★ AMIGOS</span>
+      <span>★ DORMIR TARDE</span>
+    </div>
+  </div>
+
+  <!-- CARDS -->
+  <main>
+
+    <!-- 01 -->
+    <article class="card">
+      <div class="card-num">01</div>
+      <div class="card-body">
+        <span class="card-tag">Gaming</span>
+        <h2 class="card-title">Jugando Nintendo Switch</h2>
+        <p class="card-desc">
+          Horas perdidas explorando mundos en portátil. Ya sea en el camión o tirado en el sillón, la Switch siempre tiene algo nuevo que ofrecer.
+        </p>
+      </div>
+      <div class="card-icon">🎮</div>
+    </article>
+
+    <!-- 02 -->
+    <article class="card">
+      <div class="card-num">02</div>
+      <div class="card-body">
+        <span class="card-tag">Música</span>
+        <h2 class="card-title">Escuchando Música</h2>
+        <p class="card-desc">
+          Audífonos puestos, volumen al máximo. La playlist perfecta para cada momento del día: estudio, tráfico o esos ratos donde solo necesitas desconectarte.
+        </p>
+      </div>
+      <div class="card-icon">🎧</div>
+    </article>
+
+    <!-- 03 -->
+    <article class="card">
+      <div class="card-num">03</div>
+      <div class="card-body">
+        <span class="card-tag">Cine</span>
+        <h2 class="card-title">Viendo Narnia</h2>
+        <p class="card-desc">
+          Dentro del ropero y más allá. Un viaje a Narnia siempre es una buena idea: magia, batallas épicas y personajes que no se olvidan fácil.
+        </p>
+      </div>
+      <div class="card-icon">🦁</div>
+    </article>
+
+    <!-- 04 -->
+    <article class="card">
+      <div class="card-num">04</div>
+      <div class="card-body">
+        <span class="card-tag">Social</span>
+        <h2 class="card-title">Jugar con mis Amigos</h2>
+        <p class="card-desc">
+          Partidas interminables, risas sin filtro y ese caos que solo pasa cuando estás con la gente correcta. Sin planes, sin reglas.
+        </p>
+      </div>
+      <div class="card-icon">👾</div>
+    </article>
+
+    <!-- 05 -->
+    <article class="card">
+      <div class="card-num">05</div>
+      <div class="card-body">
+        <span class="card-tag">Descanso</span>
+        <h2 class="card-title">Durmiendo Tarde</h2>
+        <p class="card-desc">
+          El momento en que el mundo se calla y la cama es el mejor lugar del universo. Despertar tarde es un arte que muy pocos dominan.
+        </p>
+      </div>
+      <div class="card-icon">🌙</div>
+    </article>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>MI BLOG &copy; 2025</span>
+    <span>DISEÑO: <span>BRAKECORE STYLE</span></span>
+  </footer>
+
+</body>
+</html>
